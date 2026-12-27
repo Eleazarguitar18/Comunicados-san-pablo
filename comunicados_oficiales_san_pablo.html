@@ -66,11 +66,12 @@
     .page { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
     .layout {
       display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "bg" "content" "participants" "preview" "message";
+      grid-template-areas: "bg" "content" "participants" "assist" "preview" "message";
     }
     .area-bg { grid-area: bg; }
     .area-content { grid-area: content; }
     .area-participants { grid-area: participants; }
+    .area-assist { grid-area: assist; }
     .area-message { grid-area: message; }
     .area-preview { grid-area: preview; }
     @media (min-width: 980px) {
@@ -81,6 +82,7 @@
           "bg preview"
           "content preview"
           "participants preview"
+          "assist preview"
           "message preview";
       }
       .area-preview { position: sticky; top: 78px; }
@@ -110,13 +112,13 @@
     .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field label, .label-row label { font-size: 12px; font-weight: 600; color: rgba(248, 239, 223, .8); }
     .opt { font-weight: 400; color: var(--faint); }
-    input[type="text"], textarea {
+    input[type="text"], input[type="password"], textarea {
       width: 100%; background: var(--field); border: 1px solid var(--line);
       border-radius: 13px; padding: 11px 13px; color: var(--cream);
       font-size: 14px; line-height: 1.45; outline: none;
       transition: border-color .15s, box-shadow .15s; resize: vertical;
     }
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
       border-color: rgba(233, 198, 124, .75);
       box-shadow: 0 0 0 3px rgba(233, 198, 124, .12);
     }
@@ -273,6 +275,111 @@
       max-width: calc(100vw - 28px); text-align: center;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Selects y botones deshabilitados ---------- */
+    select {
+      width: 100%; background: var(--field); border: 1px solid var(--line);
+      border-radius: 13px; padding: 11px 12px; color: var(--cream);
+      font-size: 14px; line-height: 1.35; outline: none; min-height: 44px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    select:focus {
+      border-color: rgba(233, 198, 124, .75);
+      box-shadow: 0 0 0 3px rgba(233, 198, 124, .12);
+    }
+    select option { background: #1a0b0d; color: var(--cream); }
+    .btn:disabled, .link-btn:disabled { opacity: .55; cursor: progress; }
+    .label-actions { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    /* ---------- Asistente de redacción (Groq) ---------- */
+    .area-assist .card-head .link-btn { margin-left: auto; }
+    .assist-form .two { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .assist-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .assist-row .btn { flex: 1 1 auto; }
+    .ai-status-hint { margin-top: 9px; }
+    .ai-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #8a6a4a; margin-right: 6px; vertical-align: 1px;
+    }
+    .ai-dot.on { background: #5fd38a; box-shadow: 0 0 8px rgba(95, 211, 138, .55); }
+    .ai-error {
+      font-size: 12px; line-height: 1.5; color: #ffd0c2;
+      background: rgba(170, 55, 40, .2); border: 1px solid rgba(255, 140, 120, .32);
+      border-radius: 12px; padding: 9px 11px; margin: 10px 0 0;
+    }
+    .proposals { display: grid; gap: 12px; margin-top: 14px; }
+    .proposal {
+      background: rgba(18, 8, 9, .78); border: 1px solid var(--line);
+      border-radius: 15px; padding: 12px;
+    }
+    .proposal.applied { border-color: rgba(95, 211, 138, .5); box-shadow: inset 0 0 0 1px rgba(95, 211, 138, .15); }
+    .proposal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .proposal-head h3 { margin: 0; font-size: 12.5px; color: #f2d58f; font-weight: 700; letter-spacing: .02em; }
+    .proposal-tag { font-size: 10.5px; color: var(--faint); }
+    .proposal-fields { display: grid; gap: 5px; margin: 0 0 10px; }
+    .proposal-fields div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; font-size: 12px; line-height: 1.45; }
+    .proposal-fields dt { color: var(--faint); font-weight: 600; }
+    .proposal-fields dd { margin: 0; color: var(--cream); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .proposal-msg-label { font-size: 11px; font-weight: 600; color: rgba(248, 239, 223, .72); margin: 0 0 4px; }
+    .proposal-msg {
+      margin: 0 0 10px; padding: 10px 11px; border-radius: 11px;
+      background: #120708; border: 1px solid rgba(226, 188, 110, .14);
+      font-size: 12px; line-height: 1.5; color: rgba(248, 239, 223, .9);
+      white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow-y: auto;
+    }
+    .proposal .btn { width: 100%; padding: 10px 12px; font-size: 12.5px; }
+    .assist-empty { font-size: 12px; color: var(--faint); margin: 0; line-height: 1.5; }
+    .toggle-row {
+      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
+      font-size: 12px; line-height: 1.45; color: rgba(248, 239, 223, .82); cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 17px; height: 17px; margin: 1px 0 0; flex: none;
+      accent-color: #d9ae4f; cursor: pointer;
+    }
+    .toggle-row .opt { display: block; color: var(--faint); }
+
+    /* ---------- Diálogo Configurar IA ---------- */
+    .ai-dialog {
+      width: min(560px, calc(100vw - 28px)); max-height: min(92dvh, 760px);
+      overflow-y: auto; padding: 18px; border-radius: 20px; color: var(--cream);
+      background: linear-gradient(180deg, #281216, #170a0c);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, .6);
+      overscroll-behavior: contain;
+    }
+    .ai-dialog::backdrop {
+      background: rgba(8, 3, 4, .74); backdrop-filter: blur(4px);
+      overflow: hidden; overscroll-behavior: contain;
+    }
+    .ai-dialog h1 { margin: 0; font-size: 16px; font-weight: 700; color: #f2d58f; letter-spacing: .01em; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .dialog-close {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(233, 198, 124, .08); color: #efd79c; font-size: 15px; line-height: 1;
+      cursor: pointer; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dialog-close:hover { background: rgba(233, 198, 124, .18); border-color: var(--line-strong); }
+    .ai-dialog .fields { margin-top: 14px; }
+    .ai-dialog .btn-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+    .ai-dialog .btn-row .btn { flex: 1 1 140px; }
+    .ai-dialog .hint { margin-top: 4px; }
+    .ai-dialog a { color: #f1d488; }
+    .modal-status { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+    .modal-status.ok { color: #9fe3b8; }
+    .modal-status.err { color: #ffc0b1; }
+    .key-wrap { display: flex; gap: 8px; }
+    .key-wrap input { flex: 1; min-width: 0; }
+    .key-wrap .btn { flex: none; padding: 10px 12px; }
+    .visually-hidden {
+      position: absolute !important; clip-path: inset(50%) !important;
+      overflow: hidden !important; width: 1px !important; height: 1px !important;
+      margin: -1px !important; padding: 0 !important; border: 0 !important;
+      white-space: nowrap !important;
+    }
+    :where(button, a, input[type="checkbox"]):focus-visible { outline: 2px solid #f3dfae; outline-offset: 2px; }
+    @media (max-width: 440px) { .assist-form .two { grid-template-columns: 1fr; } }
+    @media (pointer: coarse) { input[type="text"], input[type="password"], textarea, select { font-size: 16px; } }
   </style>
 </head>
 <body>
@@ -328,7 +435,10 @@
             <input id="titleInput" type="text" value="COMUNICADO OFICIAL" maxlength="70" placeholder="Ej: COMUNICADO OFICIAL">
           </div>
           <div class="field">
-            <label for="motiveInput">Motivo / mensaje</label>
+            <div class="label-row">
+              <label for="motiveInput">Motivo / mensaje</label>
+              <button type="button" id="improveMotiveBtn" class="link-btn">✨ Mejorar con IA</button>
+            </div>
             <textarea id="motiveInput" rows="2" maxlength="220" placeholder="Ej: Ensayo general del Teatro…">Ensayo general del Teatro «Jesús, la verdadera Navidad»</textarea>
           </div>
           <div class="two">
@@ -342,6 +452,12 @@
             </div>
           </div>
         </div>
+        <label class="toggle-row" for="iconsToggle">
+          <input type="checkbox" id="iconsToggle" checked>
+          <span>Iconos dorados en el póster
+            <span class="opt">Calendario, ubicación y participantes, en armonía con el diseño.</span>
+          </span>
+        </label>
       </section>
 
       <!-- ===== 3. Participantes ===== -->
@@ -362,6 +478,45 @@
         <div id="cards" class="cards" aria-label="Tarjetas de participantes"></div>
       </section>
 
+      <!-- ===== Asistente de redacción (Groq) ===== -->
+      <section class="card area-assist" aria-labelledby="assistTitle">
+        <div class="card-head">
+          <h2 id="assistTitle"><span class="num" aria-hidden="true">✦</span> Asistente de redacción</h2>
+          <button type="button" class="link-btn" data-open-ai-config>Configurar IA</button>
+        </div>
+        <form id="assistForm" class="assist-form" aria-label="Asistente de redacción" novalidate>
+          <div class="field">
+            <label for="ideaInput">Cuéntame tu idea</label>
+            <textarea id="ideaInput" name="idea" rows="3" maxlength="700" placeholder="Ej: Ensayo general del teatro el sábado 26 a las 5, en el Teatro San Pablo; que vengan con su vestuario…"></textarea>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="toneSelect">Tono</label>
+              <select id="toneSelect" name="tone">
+                <option value="cercano">Cercano y juvenil</option>
+                <option value="formal">Formal</option>
+                <option value="entusiasta">Entusiasta</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="emojiSelect">Emojis</label>
+              <select id="emojiSelect" name="emoji">
+                <option value="sutil">Sutiles (recomendado)</option>
+                <option value="sin">Sin emojis</option>
+                <option value="gracia">Con más gracia</option>
+              </select>
+            </div>
+          </div>
+          <div class="assist-row">
+            <button type="button" id="assistBtn" class="btn btn-gold">✦ Redactar con IA</button>
+          </div>
+          <p id="aiError" class="ai-error" role="alert" hidden></p>
+          <p class="hint ai-status-hint"><span id="aiDot" class="ai-dot" aria-hidden="true"></span><span id="aiStatusHint"></span></p>
+          <span id="aiLiveStatus" class="visually-hidden" role="status" aria-live="polite"></span>
+          <div id="proposals" class="proposals" hidden></div>
+        </form>
+      </section>
+
       <!-- ===== 4. Mensaje ===== -->
       <section class="card area-message">
         <div class="card-head">
@@ -369,7 +524,10 @@
         </div>
         <div class="label-row">
           <label for="waMessage">Texto predefinido (editable)</label>
-          <button type="button" id="regenBtn" class="link-btn">↻ Regenerar texto</button>
+          <span class="label-actions">
+            <button type="button" id="improveMsgBtn" class="link-btn">✨ Mejorar con IA</button>
+            <button type="button" id="regenBtn" class="link-btn">↻ Regenerar texto</button>
+          </span>
         </div>
         <textarea id="waMessage" rows="11" spellcheck="false"></textarea>
         <div id="dirtyNote" class="dirty-note" hidden>✏️ Editado manualmente. Pulsa «Regenerar texto» para sincronizarlo con el comunicado.</div>
@@ -425,6 +583,40 @@
        style="position:fixed;left:-10000px;top:0;width:1080px;opacity:.01;pointer-events:none;overflow:hidden;">
     <img id="stageImg" alt="">
   </div>
+
+  <!-- ===== Configurar IA (Groq) ===== -->
+  <dialog id="aiConfigDialog" class="ai-dialog" aria-labelledby="aiConfigTitle" closedby="any">
+    <div class="dialog-head">
+      <h1 id="aiConfigTitle">Configurar IA</h1>
+      <button type="button" id="aiConfigClose" class="dialog-close" aria-label="Cerrar configuración">✕</button>
+    </div>
+    <p class="hint">La app usa <strong>Groq</strong> para redactar. Tu clave se guarda solo en este navegador y los textos se envían directamente a Groq.</p>
+    <form id="aiConfigForm" class="fields" novalidate>
+      <div class="field">
+        <label for="groqKeyInput">Clave de API de Groq</label>
+        <div class="key-wrap">
+          <input type="password" id="groqKeyInput" name="groqKey" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" placeholder="gsk_..." aria-describedby="groqKeyHint" required>
+          <button type="button" id="toggleKeyBtn" class="btn btn-ghost" aria-pressed="false">Mostrar</button>
+        </div>
+        <span id="groqKeyHint" class="hint">Es gratis: crea una clave en <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a>.</span>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="groqModelSelect">Modelo</label>
+          <button type="button" id="testGroqBtn" class="link-btn">Probar conexión y cargar modelos</button>
+        </div>
+        <select id="groqModelSelect" name="groqModel" aria-describedby="groqModelHint">
+          <option value="">Carga los modelos con «Probar conexión»</option>
+        </select>
+        <span id="groqModelHint" class="hint">Si un modelo deja de estar disponible, vuelve a cargar la lista y elige otro.</span>
+      </div>
+      <p id="aiConfigStatus" class="modal-status" role="status" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" id="saveGroqBtn" class="btn btn-gold">Guardar</button>
+        <button type="button" id="removeGroqBtn" class="btn btn-ghost">Quitar clave</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     /* =========================================================
@@ -482,11 +674,35 @@ Raquel - Encargada de traer la muñeca`;
     const copyStage = $('copyStage');
     const stageImg = $('stageImg');
     const canvasDims = $('canvasDims');
+    const iconsToggle = $('iconsToggle');
+    const improveMotiveBtn = $('improveMotiveBtn');
+    const improveMsgBtn = $('improveMsgBtn');
+    const assistForm = $('assistForm');
+    const ideaInput = $('ideaInput');
+    const toneSelect = $('toneSelect');
+    const emojiSelect = $('emojiSelect');
+    const assistBtn = $('assistBtn');
+    const aiError = $('aiError');
+    const proposalsEl = $('proposals');
+    const aiStatusHint = $('aiStatusHint');
+    const aiDot = $('aiDot');
+    const aiLiveStatus = $('aiLiveStatus');
+    const aiConfigDialog = $('aiConfigDialog');
+    const aiConfigForm = $('aiConfigForm');
+    const aiConfigClose = $('aiConfigClose');
+    const groqKeyInput = $('groqKeyInput');
+    const toggleKeyBtn = $('toggleKeyBtn');
+    const groqModelSelect = $('groqModelSelect');
+    const testGroqBtn = $('testGroqBtn');
+    const saveGroqBtn = $('saveGroqBtn');
+    const removeGroqBtn = $('removeGroqBtn');
+    const aiConfigStatus = $('aiConfigStatus');
 
-    const state = { bgMode: 'poster', customImg: null, scrim: 0.62 };
+    const state = { bgMode: 'poster', customImg: null, scrim: 0.62, showIcons: true };
     let entries = [];
     const selectionMap = new Map();
     let messageDirty = false;
+    let messageOrigin = 'template';
     let defaultBgImg = null;
     let defaultBgReady = false;
 
@@ -597,13 +813,20 @@ Raquel - Encargada de traer la muñeca`;
       parts.push('¡Te esperamos! 🙏✨');
       return parts.join('\n\n');
     }
-    function updateDirtyUI() { dirtyNote.hidden = !messageDirty; }
+    function updateDirtyUI() {
+      dirtyNote.hidden = !messageDirty;
+      if (!messageDirty) return;
+      dirtyNote.textContent = messageOrigin === 'ai'
+        ? '✨ Mensaje redactado con IA. Puedes editarlo; «Regenerar texto» vuelve a la plantilla del comunicado.'
+        : '✏️ Editado manualmente. Pulsa «Regenerar texto» para sincronizarlo con el comunicado.';
+    }
     function autoMessage() {
       if (!messageDirty) waMessage.value = buildMessage();
       updateDirtyUI();
     }
     function regenerateMessage() {
       messageDirty = false;
+      messageOrigin = 'template';
       waMessage.value = buildMessage();
       updateDirtyUI();
     }
@@ -662,6 +885,56 @@ Raquel - Encargada de traer la muñeca`;
       ctx.quadraticCurveTo(-r * .16, r * .16, -r, 0);
       ctx.quadraticCurveTo(-r * .16, -r * .16, 0, -r);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Iconos de línea dorados para el póster (calendario, ubicación y participantes)
+    function drawLineIcon(kind, cx, cy, size, color) {
+      const stroke = color || GOLD;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(size / 32, size / 32);
+      ctx.strokeStyle = stroke;
+      ctx.fillStyle = stroke;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (kind === 'calendar') {
+        roundRectPath(-14, -12, 28, 26, 5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-14, -4); ctx.lineTo(14, -4);
+        ctx.moveTo(-7, -17); ctx.lineTo(-7, -9);
+        ctx.moveTo(7, -17); ctx.lineTo(7, -9);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-5, 4.5, 1.9, 0, Math.PI * 2);
+        ctx.arc(4, 4.5, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'pin') {
+        ctx.beginPath();
+        ctx.moveTo(0, 15);
+        ctx.bezierCurveTo(-5, 9, -13, 3, -13, -5);
+        ctx.arc(0, -5, 13, Math.PI, 0, false);
+        ctx.bezierCurveTo(13, 3, 5, 9, 0, 15);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -5, 4.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (kind === 'users') {
+        ctx.beginPath();
+        ctx.arc(-4, -5, 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-4, 12, 10.5, Math.PI, 2 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(9, -3, 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(10, 12, 7.5, Math.PI * 1.08, 2 * Math.PI * 0.96);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -984,9 +1257,9 @@ Raquel - Encargada de traer la muñeca`;
       ctx.restore();
     }
 
-    function drawDetailsBlock(fits, top) {
+    function drawDetailsBlock(fits, top, kinds) {
       let y = top;
-      fits.forEach((fit) => {
+      fits.forEach((fit, idx) => {
         ctx.save();
         ctx.font = fit.font;
         ctx.textAlign = 'center';
@@ -994,7 +1267,10 @@ Raquel - Encargada de traer la muñeca`;
         ctx.fillStyle = '#edd6a2';
         fit.lines.forEach((line, i) => ctx.fillText(line, W / 2, y + fit.size + i * fit.lineHeight, 860));
         const firstW = ctx.measureText(fit.lines[0]).width;
-        drawDiamond(W / 2 - firstW / 2 - 18, y + fit.size * .62, 6, GOLD, true);
+        const iconX = W / 2 - firstW / 2 - 25;
+        const iconY = y + fit.size * .62;
+        if (state.showIcons) drawLineIcon(kinds && kinds[idx] === 'lugar' ? 'pin' : 'calendar', iconX, iconY, 32, GOLD);
+        else drawDiamond(W / 2 - firstW / 2 - 18, iconY, 6, GOLD, true);
         ctx.restore();
         y += fit.height + 6;
       });
@@ -1009,17 +1285,22 @@ Raquel - Encargada de traer la muñeca`;
       ctx.fillStyle = '#e9c67c';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, W / 2, midY);
       const tw = ctx.measureText(label).width;
       const gap = 26;
+      const iconSize = 28, iconGap = 12;
+      const groupW = state.showIcons ? iconSize + iconGap + tw : tw;
+      const left = W / 2 - groupW / 2;
+      const textX = state.showIcons ? left + iconSize + iconGap + tw / 2 : W / 2;
+      ctx.fillText(label, textX, midY);
+      if (state.showIcons) drawLineIcon('users', left + iconSize / 2, midY, iconSize, GOLD);
       ctx.strokeStyle = 'rgba(233,198,124,.5)';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(M + 14, midY); ctx.lineTo(W / 2 - tw / 2 - gap, midY);
-      ctx.moveTo(W / 2 + tw / 2 + gap, midY); ctx.lineTo(W - M - 14, midY);
+      ctx.moveTo(M + 14, midY); ctx.lineTo(left - gap, midY);
+      ctx.moveTo(left + groupW + gap, midY); ctx.lineTo(W - M - 14, midY);
       ctx.stroke();
-      drawDiamond(W / 2 - tw / 2 - gap, midY, 4, 'rgba(233,198,124,.85)', true);
-      drawDiamond(W / 2 + tw / 2 + gap, midY, 4, 'rgba(233,198,124,.85)', true);
+      drawDiamond(left - gap, midY, 4, 'rgba(233,198,124,.85)', true);
+      drawDiamond(left + groupW + gap, midY, 4, 'rgba(233,198,124,.85)', true);
       ctx.restore();
     }
 
@@ -1082,9 +1363,15 @@ Raquel - Encargada de traer la muñeca`;
 
       const titleFit = fitPlain(titleText, { family: FONT_DISPLAY, weight: '700', maxSize: 60, minSize: 36, maxWidth: 916, maxLines: 2, lh: 1.14 });
       const motiveFit = motiveText ? fitPlain(motiveText, { family: FONT_BODY, weight: '600', maxSize: 38, minSize: 24, maxWidth: 880, maxLines: 3, lh: 1.34 }) : null;
-      const detailFits = [];
-      if (fechaText) detailFits.push(fitPlain(fechaText, { family: FONT_BODY, weight: '600', maxSize: 30, minSize: 20, maxWidth: 840, maxLines: 2, lh: 1.3 }));
-      if (lugarText) detailFits.push(fitPlain(lugarText, { family: FONT_BODY, weight: '600', maxSize: 30, minSize: 20, maxWidth: 840, maxLines: 2, lh: 1.3 }));
+      const detailFits = [], detailKinds = [];
+      if (fechaText) {
+        detailFits.push(fitPlain(fechaText, { family: FONT_BODY, weight: '600', maxSize: 30, minSize: 20, maxWidth: 840, maxLines: 2, lh: 1.3 }));
+        detailKinds.push('fecha');
+      }
+      if (lugarText) {
+        detailFits.push(fitPlain(lugarText, { family: FONT_BODY, weight: '600', maxSize: 30, minSize: 20, maxWidth: 840, maxLines: 2, lh: 1.3 }));
+        detailKinds.push('lugar');
+      }
       const detailH = detailFits.reduce((s, f) => s + f.height, 0) + Math.max(0, detailFits.length - 1) * 6;
 
       const DIV_H = 32;
@@ -1095,7 +1382,7 @@ Raquel - Encargada de traer la muñeca`;
       if (detailFits.length) blocks.push({ type: 'details', h: detailH, gap: motiveFit ? 16 : 6 });
       const fixedH = blocks.reduce((s, b) => s + b.gap + b.h, 0);
 
-      return { topStart, titleFit, motiveFit, detailFits, detailH, blocks, fixedH, selected };
+      return { topStart, titleFit, motiveFit, detailFits, detailKinds, detailH, blocks, fixedH, selected };
     }
 
     // Si hay demasiados participantes, alarga el lienzo en vez de hacer la letra ilegible
@@ -1138,7 +1425,7 @@ Raquel - Encargada de traer la muñeca`;
         if (b.type === 'title') drawTitleBlock(m.titleFit, y);
         else if (b.type === 'divider') drawDividerLine(y + b.h / 2, 140);
         else if (b.type === 'motive') drawMotiveBlock(m.motiveFit, y);
-        else if (b.type === 'details') drawDetailsBlock(m.detailFits, y);
+        else if (b.type === 'details') drawDetailsBlock(m.detailFits, y, m.detailKinds);
         y += b.h;
       });
       if (part) {
@@ -1283,6 +1570,559 @@ Raquel - Encargada de traer la muñeca`;
     }
 
     /* =========================================================
+       ASISTENTE DE REDACCIÓN CON GROQ
+    ========================================================= */
+    const LS_KEYS = {
+      key: 'sp_groq_key',
+      model: 'sp_groq_model',
+      tone: 'sp_ai_tone',
+      emoji: 'sp_ai_emoji',
+      icons: 'sp_show_icons'
+    };
+    const GROQ_API = 'https://api.groq.com/openai/v1';
+    const GROQ_PREFERRED_MODELS = [
+      'openai/gpt-oss-120b',
+      'qwen/qwen3.8-27b',
+      'openai/gpt-oss-20b',
+      'llama-3.3-70b-versatile',
+      'meta-llama/llama-4-scout-17b-16e-instruct',
+      'llama-3.1-8b-instant',
+      'allam-2-7b'
+    ];
+    const GROQ_FALLBACK_MODEL = 'openai/gpt-oss-120b';
+    const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)/gu;
+    const TONE_LABELS = { cercano: 'Cercano y juvenil', formal: 'Formal', entusiasta: 'Entusiasta' };
+    const TONE_RULES = {
+      cercano: 'Tono cercano y juvenil: cálido, directo y natural, como un mensaje de amigos del grupo; puedes usar alguna exclamación moderada, sin bromas forzadas.',
+      formal: 'Tono formal y respetuoso: claro, sobrio e institucional; sin coloquialismos ni bromas. Si el nivel de emojis no es "sin", limita los emojis a los funcionales (📅, 📍, 🙏).',
+      entusiasta: 'Tono entusiasta y motivador: energía positiva y alegre, sin exagerar ni sonar publicitario.'
+    };
+    const EMOJI_RULES = {
+      sin: 'Nivel de emojis: SIN EMOJIS. No uses ningún emoji en ningún campo.',
+      sutil: 'Nivel de emojis: SUTIL. Usa como máximo 4 emojis en todo el mensaje (la app agrega uno más al reemplazar {{participantes}}), máximo uno por línea, sin repetir y sin cadenas. Elige emojis claros y actuales según el contexto: 📅 fecha, ⏰ hora, 📍 lugar, 🎭 teatro/ensayo, 🎬 cine, 🎶 música, 🙏 cierre. Nada infantil, nada de caritas llorando, fueguitos ni corazones repetidos.',
+      gracia: 'Nivel de emojis: CON GRACIA. Usa entre 4 y 6 emojis en todo el mensaje (la app agrega uno más al reemplazar {{participantes}}), máximo uno por línea, sin repetir y sin cadenas. Elige emojis claros y actuales según el contexto (🎭 📅 ⏰ 📍 🎬 🎶 ✨ 🙏). Nada infantil ni cursi.'
+    };
+
+    let groqModels = [];
+    let assistantBusy = false;
+    let improveBusy = false;
+
+    function readStored(key, fallback = '') {
+      try {
+        const value = localStorage.getItem(key);
+        return value == null ? fallback : value;
+      } catch (e) { return fallback; }
+    }
+    function writeStored(key, value) {
+      try {
+        if (value == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      } catch (e) { /* almacenamiento no disponible */ }
+    }
+    function groqKey() { return readStored(LS_KEYS.key, '').trim(); }
+    function groqModel() { return readStored(LS_KEYS.model, '') || GROQ_FALLBACK_MODEL; }
+
+    function stripEmojis(text) {
+      return String(text || '').replace(EMOJI_RE, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/[ \t]+\n/g, '\n')
+        .trim();
+    }
+    function clampText(text, max) {
+      let s = String(text || '').replace(/\s+/g, ' ').replace(/([!?])\1+/g, '$1').trim();
+      if (s.length <= max) return s;
+      const cut = s.slice(0, max - 1);
+      const at = cut.lastIndexOf(' ');
+      s = (at > max * 0.55 ? cut.slice(0, at) : cut).trimEnd() + '…';
+      return s.length <= max ? s : s.slice(0, max);
+    }
+    function limitMessageEmojis(text, level) {
+      let out = String(text || '');
+      if (level === 'sin') {
+        out = out.replace(EMOJI_RE, '');
+      } else {
+        const hasParticipantsEmoji = entries.some((e) => e.selected) ? 1 : 0;
+        const max = (level === 'sutil' ? 5 : 8) - hasParticipantsEmoji;
+        const seen = new Set();
+        let count = 0;
+        out = out.replace(EMOJI_RE, (m) => {
+          if (count >= max || seen.has(m)) return '';
+          seen.add(m); count += 1; return m;
+        });
+      }
+      return out
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\n[ \t]+/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/[ \t]+([.,;:!?])/g, '$1')
+        .replace(/([!?])\1+/g, '$1')
+        .trim();
+    }
+
+    function buildParticipantsBlock(emojiLevel) {
+      const chosen = entries.filter((e) => e.selected);
+      if (!chosen.length) return '';
+      const head = (emojiLevel === 'sin' ? '' : '👥 ') + `Participantes (${chosen.length}):`;
+      return [head, ...chosen.map((e) => e.role ? `• ${e.name} — ${e.role}` : `• ${e.name}`)].join('\n');
+    }
+    function cleanMessageSpacing(text) {
+      return String(text || '')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+    function fillParticipants(message, block) {
+      let out = String(message || '');
+      if (/\{\{\s*participantes\s*\}\}/i.test(out)) {
+        out = out.replace(/\{\{\s*participantes\s*\}\}/gi, block || '');
+      } else if (block) {
+        const idx = out.lastIndexOf('\n\n');
+        if (idx > 0) out = out.slice(0, idx) + '\n\n' + block + out.slice(idx);
+        else out = out ? out + '\n\n' + block : block;
+      }
+      return cleanMessageSpacing(out);
+    }
+    function injectParticipants(message, emojiLevel) {
+      return fillParticipants(message, buildParticipantsBlock(emojiLevel));
+    }
+
+    function updateAiStatus() {
+      const hasKey = !!groqKey();
+      aiDot.classList.toggle('on', hasKey);
+      aiStatusHint.textContent = hasKey
+        ? `Groq listo · modelo: ${groqModel()}`
+        : 'Sin configurar. Pulsa «Configurar IA» y pega tu clave gratis de Groq.';
+    }
+    function setConfigStatus(text, kind) {
+      aiConfigStatus.textContent = text || '';
+      aiConfigStatus.className = 'modal-status' + (kind ? ' ' + kind : '');
+    }
+    function showAiError(text) {
+      aiError.textContent = text;
+      aiError.hidden = false;
+    }
+    function clearAiError() {
+      aiError.textContent = '';
+      aiError.hidden = true;
+    }
+
+    function buildSystemPrompt(tone, emojiLevel) {
+      const toneRule = TONE_RULES[tone] || TONE_RULES.cercano;
+      const emojiRule = EMOJI_RULES[emojiLevel] || EMOJI_RULES.sutil;
+      return `Eres el asistente de redacción de la Sociedad de Jóvenes San Pablo (una sociedad de jóvenes cristiana). Convierte una idea en bruto en un comunicado claro, bien escrito y listo para el póster y WhatsApp.
+
+REGLAS
+1. Corrige ortografía, tildes y puntuación; mejora claridad, orden y ritmo sin cambiar el significado.
+2. No inventes datos: fechas, horas, lugares, nombres, precios, requisitos ni actividades que no aparezcan en la idea. Si un dato no está, deja el campo vacío o redacta sin mencionarlo.
+3. Español neutro de Latinoamérica, trato de "tú". Sin diminutivos cursis, sin mayúsculas gritadas, sin signos repetidos (!!!, ???) ni frases hechas vacías.
+4. Los campos "titulo", "motivo", "fecha" y "lugar" son para el póster: texto limpio y SIN emojis. Límites: titulo hasta 70 caracteres, motivo hasta 220, fecha hasta 90, lugar hasta 90.
+5. "mensaje" es el texto completo para WhatsApp (máximo 900 caracteres) con formato de WhatsApp (*negritas*). Empieza con el título en *negrita* y una línea "Sociedad de Jóvenes San Pablo"; sigue con el motivo, luego los detalles (fecha y lugar si existen), después el marcador {{participantes}} en su propia línea y termina con un cierre breve y cálido. No escribas nombres de participantes ni pongas emojis en la línea de {{participantes}}: la app inserta ahí la lista real.
+6. Usa el marcador {{participantes}} exactamente así, con llaves dobles. Incluye en el mensaje la fecha y el lugar cuando existan.
+7. ${toneRule}
+8. ${emojiRule}
+
+FORMATO DE RESPUESTA
+Responde ÚNICAMENTE con un objeto JSON válido, sin markdown ni explicaciones, con esta forma exacta:
+{"propuestas":[{"titulo":"...","motivo":"...","fecha":"...","lugar":"...","mensaje":"..."},{"titulo":"...","motivo":"...","fecha":"...","lugar":"...","mensaje":"..."}]}
+Genera exactamente 2 propuestas distintas entre sí en enfoque y redacción.`;
+    }
+    function buildUserPrompt(idea) {
+      const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return `Hoy es ${today}.\n\nIdea del usuario (en bruto):\n"""\n${idea}\n"""\n\nRedacta el comunicado a partir de esta idea. Si menciona fechas relativas (por ejemplo "este sábado"), resuélvelas tomando como referencia la fecha de hoy. Genera 2 propuestas.`;
+    }
+
+    async function fetchGroqModels(key) {
+      let res;
+      try {
+        res = await fetch(`${GROQ_API}/models`, { headers: { Authorization: `Bearer ${key}` } });
+      } catch (e) {
+        throw new Error('No se pudo conectar con Groq. Revisa tu conexión a internet.');
+      }
+      if (!res.ok) throw new Error(await describeGroqError(res));
+      const data = await res.json().catch(() => null);
+      const list = Array.isArray(data && data.data) ? data.data : [];
+      const all = [...new Set(list
+        .filter((m) => m && typeof m.id === 'string' && m.active !== false)
+        .map((m) => m.id))];
+      let ids = all.filter((id) => !/(whisper|tts|guard|embed|moderation|speech|audio|playai|orpheus|canopylabs)/i.test(id));
+      if (!ids.length) ids = all;
+      ids.sort((a, b) => {
+        const ia = GROQ_PREFERRED_MODELS.indexOf(a);
+        const ib = GROQ_PREFERRED_MODELS.indexOf(b);
+        if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        return a.localeCompare(b);
+      });
+      if (!ids.length) throw new Error('Groq no devolvió modelos de chat disponibles para esta clave.');
+      return ids;
+    }
+    function pickBestModel(models, current) {
+      if (current && models.includes(current)) return current;
+      for (const p of GROQ_PREFERRED_MODELS) if (models.includes(p)) return p;
+      return models[0] || GROQ_FALLBACK_MODEL;
+    }
+    async function describeGroqError(res) {
+      let detail = '';
+      try {
+        const j = await res.json();
+        detail = (j && j.error && j.error.message) || (j && j.message) || '';
+      } catch (e) { /* sin detalle */ }
+      if (res.status === 401 || res.status === 403) return 'La clave de Groq no es válida o no tiene permisos. Revísala en «Configurar IA».';
+      if (res.status === 429) return 'Groq alcanzó el límite de peticiones por ahora. Espera unos segundos e inténtalo de nuevo.';
+      if (res.status === 404) return 'El modelo elegido no está disponible en Groq. Abre «Configurar IA» y elige otro.';
+      if (res.status >= 500) return 'Groq no está disponible en este momento. Inténtalo de nuevo en unos minutos.';
+      if (res.status === 400) return 'Groq rechazó la solicitud. Revisa el modelo elegido en «Configurar IA».' + (detail ? ` (${detail.slice(0, 140)})` : '');
+      return `Groq respondió con un error (${res.status}). Inténtalo de nuevo.`;
+    }
+    async function sendGroqRequest(key, payload) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        return await fetch(`${GROQ_API}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('La IA tardó demasiado en responder. Inténtalo de nuevo.');
+        throw new Error('No se pudo conectar con Groq. Revisa tu conexión a internet.');
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    async function groqChat(messages) {
+      const key = groqKey();
+      if (!key) throw new Error('Primero configura tu clave de Groq con el botón «Configurar IA».');
+      let model = groqModel();
+      const buildPayload = (m, jsonMode) => {
+        const payload = { model: m, messages, temperature: 0.65, max_completion_tokens: 2400 };
+        if (/gpt-oss/i.test(m)) payload.reasoning_effort = 'low';
+        if (jsonMode) payload.response_format = { type: 'json_object' };
+        return payload;
+      };
+      let res = await sendGroqRequest(key, buildPayload(model, true));
+      if (res.status === 400 || res.status === 404) {
+        const errText = await res.clone().text().catch(() => '');
+        const isJsonIssue = /response_format|json_object|json mode/i.test(errText);
+        const isModelIssue = !isJsonIssue && /model|decommission|not found|does not exist/i.test(errText);
+        if (isJsonIssue) {
+          res = await sendGroqRequest(key, buildPayload(model, false));
+        } else if (isModelIssue) {
+          try {
+            const models = await fetchGroqModels(key);
+            const next = pickBestModel(models, '');
+            if (next && next !== model) {
+              model = next;
+              writeStored(LS_KEYS.model, next);
+              updateAiStatus();
+              res = await sendGroqRequest(key, buildPayload(model, true));
+            }
+          } catch (e) { /* se reporta el error original */ }
+        }
+      }
+      if (!res.ok) throw new Error(await describeGroqError(res));
+      const data = await res.json().catch(() => null);
+      const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error('La IA no devolvió respuesta. Inténtalo de nuevo.');
+      return content;
+    }
+    function parseJsonContent(content) {
+      let s = String(content || '').trim();
+      s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      try { return JSON.parse(s); } catch (e) { /* intenta extraer el objeto */ }
+      const start = s.indexOf('{');
+      const end = s.lastIndexOf('}');
+      if (start !== -1 && end > start) {
+        try { return JSON.parse(s.slice(start, end + 1)); } catch (e) { /* inválido */ }
+      }
+      throw new Error('La IA no devolvió un formato válido. Inténtalo de nuevo.');
+    }
+    function normalizeProposal(raw, emojiLevel) {
+      if (!raw || typeof raw !== 'object') return null;
+      const titulo = clampText(stripEmojis(raw.titulo), 70);
+      const motivo = clampText(stripEmojis(raw.motivo), 220);
+      const fecha = clampText(stripEmojis(raw.fecha), 90);
+      const lugar = clampText(stripEmojis(raw.lugar), 90);
+      let mensaje = limitMessageEmojis(String(raw.mensaje || ''), emojiLevel);
+      if (mensaje.length > 1500) mensaje = mensaje.slice(0, 1500).trim();
+      if (!titulo || !motivo || !mensaje) return null;
+      return { titulo, motivo, fecha, lugar, mensaje };
+    }
+    async function requestProposals(idea, tone, emojiLevel) {
+      const content = await groqChat([
+        { role: 'system', content: buildSystemPrompt(tone, emojiLevel) },
+        { role: 'user', content: buildUserPrompt(idea) }
+      ]);
+      const data = parseJsonContent(content);
+      const arr = Array.isArray(data && data.propuestas) ? data.propuestas : (Array.isArray(data) ? data : []);
+      const list = arr.map((p) => normalizeProposal(p, emojiLevel)).filter(Boolean).slice(0, 2);
+      if (!list.length) throw new Error('La IA no devolvió propuestas utilizables. Inténtalo de nuevo.');
+      return list;
+    }
+
+    function setAssistantBusy(busy) {
+      assistantBusy = busy;
+      assistForm.setAttribute('aria-busy', busy ? 'true' : 'false');
+      assistBtn.disabled = busy;
+      assistBtn.textContent = busy ? 'Redactando…' : '✦ Redactar con IA';
+    }
+    function renderLoadingProposals() {
+      proposalsEl.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'assist-empty';
+      p.textContent = 'Redactando 2 propuestas con Groq…';
+      proposalsEl.appendChild(p);
+      proposalsEl.hidden = false;
+    }
+    function renderProposals(list, emojiLevel) {
+      proposalsEl.textContent = '';
+      proposalsEl.hidden = false;
+      const toneLabel = TONE_LABELS[toneSelect.value] || '';
+      list.forEach((prop, index) => {
+        const card = document.createElement('article');
+        card.className = 'proposal';
+        const head = document.createElement('div');
+        head.className = 'proposal-head';
+        const h3 = document.createElement('h3');
+        h3.textContent = `Propuesta ${index + 1}`;
+        const tag = document.createElement('span');
+        tag.className = 'proposal-tag';
+        tag.textContent = toneLabel;
+        head.append(h3, tag);
+
+        const dl = document.createElement('dl');
+        dl.className = 'proposal-fields';
+        const rows = [['Título', prop.titulo], ['Motivo', prop.motivo]];
+        if (prop.fecha) rows.push(['Fecha', prop.fecha]);
+        if (prop.lugar) rows.push(['Lugar', prop.lugar]);
+        rows.forEach(([label, value]) => {
+          const row = document.createElement('div');
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = value;
+          row.append(dt, dd);
+          dl.appendChild(row);
+        });
+
+        const msgLabel = document.createElement('p');
+        msgLabel.className = 'proposal-msg-label';
+        msgLabel.textContent = 'Mensaje para WhatsApp';
+        const msg = document.createElement('p');
+        msg.className = 'proposal-msg';
+        msg.textContent = injectParticipants(prop.mensaje, emojiLevel);
+
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'btn btn-gold';
+        applyBtn.textContent = 'Aplicar al comunicado';
+        applyBtn.addEventListener('click', () => applyProposal(prop, emojiLevel, card));
+
+        card.append(head, dl, msgLabel, msg, applyBtn);
+        proposalsEl.appendChild(card);
+      });
+    }
+    function applyProposal(prop, emojiLevel, card) {
+      titleInput.value = prop.titulo;
+      motiveInput.value = prop.motivo;
+      fechaInput.value = prop.fecha;
+      lugarInput.value = prop.lugar;
+      waMessage.value = injectParticipants(prop.mensaje, emojiLevel);
+      messageDirty = true;
+      messageOrigin = 'ai';
+      updateDirtyUI();
+      renderCanvas();
+      proposalsEl.querySelectorAll('.proposal').forEach((el) => el.classList.remove('applied'));
+      if (card) card.classList.add('applied');
+      showToast('Propuesta aplicada al comunicado');
+    }
+    async function runAssistant() {
+      if (assistantBusy) return;
+      clearAiError();
+      const idea = ideaInput.value.trim();
+      if (!idea) {
+        showAiError('Escribe primero tu idea en el recuadro.');
+        ideaInput.focus();
+        return;
+      }
+      if (!groqKey()) {
+        showAiError('Primero configura tu clave de Groq.');
+        openAiConfig();
+        return;
+      }
+      const tone = toneSelect.value;
+      const emojiLevel = emojiSelect.value;
+      writeStored(LS_KEYS.tone, tone);
+      writeStored(LS_KEYS.emoji, emojiLevel);
+      setAssistantBusy(true);
+      aiLiveStatus.textContent = 'Redactando propuestas con Groq…';
+      renderLoadingProposals();
+      try {
+        const list = await requestProposals(idea, tone, emojiLevel);
+        renderProposals(list, emojiLevel);
+        aiLiveStatus.textContent = `Propuestas listas: ${list.length}.`;
+        showToast('✨ Propuestas listas');
+      } catch (err) {
+        proposalsEl.hidden = true;
+        proposalsEl.textContent = '';
+        aiLiveStatus.textContent = '';
+        showAiError(err && err.message ? err.message : 'No se pudieron generar las propuestas. Inténtalo de nuevo.');
+      } finally {
+        setAssistantBusy(false);
+      }
+    }
+
+    function ensureGroqReady() {
+      if (groqKey()) return true;
+      showToast('Configura tu clave de Groq para usar la IA');
+      openAiConfig();
+      return false;
+    }
+    function setImproveBusy(busy, active) {
+      improveBusy = busy;
+      improveMotiveBtn.disabled = busy;
+      improveMsgBtn.disabled = busy;
+      improveMotiveBtn.textContent = busy && active === 'motive' ? 'Mejorando…' : '✨ Mejorar con IA';
+      improveMsgBtn.textContent = busy && active === 'message' ? 'Mejorando…' : '✨ Mejorar con IA';
+    }
+    async function improveMotive() {
+      if (improveBusy) return;
+      const current = motiveInput.value.trim();
+      if (!current) { showToast('Escribe primero un motivo para mejorar'); motiveInput.focus(); return; }
+      if (!ensureGroqReady()) return;
+      const tone = toneSelect.value;
+      setImproveBusy(true, 'motive');
+      try {
+        const sys = `Eres el asistente de redacción de la Sociedad de Jóvenes San Pablo. Reescribe el "motivo" de un comunicado para que sea claro, correcto y atractivo, sin cambiar datos ni inventar nada. Este campo es para el póster: sin emojis. Máximo 220 caracteres. ${TONE_RULES[tone] || TONE_RULES.cercano} Responde solo con JSON válido: {"motivo":"..."}`;
+        const usr = `Título: ${titleInput.value.trim() || '(sin título)'}\nFecha: ${fechaInput.value.trim() || '(sin fecha)'}\nLugar: ${lugarInput.value.trim() || '(sin lugar)'}\nMotivo actual:\n"""${current}"""\nMejora la redacción del motivo.`;
+        const content = await groqChat([
+          { role: 'system', content: sys },
+          { role: 'user', content: usr }
+        ]);
+        const data = parseJsonContent(content);
+        const improved = clampText(stripEmojis(data && data.motivo), 220);
+        if (!improved) throw new Error('La IA no devolvió un motivo válido. Inténtalo de nuevo.');
+        motiveInput.value = improved;
+        renderCanvas();
+        autoMessage();
+        showToast('✨ Motivo mejorado');
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'No se pudo mejorar el motivo');
+      } finally {
+        setImproveBusy(false);
+      }
+    }
+    function detachParticipantsBlock(msg) {
+      const re = /(?:^|\n)\s*(?:👥\s*)?Participantes\s*\(\d+\):\s*\n(?:•[^\n]*(?:\n|$))+/;
+      const m = msg.match(re);
+      if (!m) return { text: msg, block: null };
+      const block = m[0].replace(/^\n+/, '').trim();
+      return { text: msg.replace(m[0], '\n{{participantes}}\n'), block };
+    }
+    async function improveMessage() {
+      if (improveBusy) return;
+      const current = waMessage.value.trim();
+      if (!current) { showToast('Escribe primero un mensaje para mejorar'); waMessage.focus(); return; }
+      if (!ensureGroqReady()) return;
+      const tone = toneSelect.value;
+      const emojiLevel = emojiSelect.value;
+      const detached = detachParticipantsBlock(current);
+      setImproveBusy(true, 'message');
+      try {
+        const sys = `Eres el asistente de redacción de la Sociedad de Jóvenes San Pablo. Mejora la redacción de un mensaje de WhatsApp sin cambiar el significado y sin inventar datos. Conserva todos los nombres, fechas, horas y lugares; no agregues datos nuevos. Mantén el marcador {{participantes}} exactamente donde está, sin eliminarlo ni cambiarlo, y no pongas emojis en esa línea. Mantén el formato de WhatsApp (*negritas*). ${TONE_RULES[tone] || TONE_RULES.cercano} ${EMOJI_RULES[emojiLevel] || EMOJI_RULES.sutil} Responde solo con JSON válido: {"mensaje":"..."}`;
+        const usr = `Título: ${titleInput.value.trim() || '(sin título)'}\nMensaje actual:\n"""${detached.text}"""\nMejora la redacción del mensaje.`;
+        const content = await groqChat([
+          { role: 'system', content: sys },
+          { role: 'user', content: usr }
+        ]);
+        const data = parseJsonContent(content);
+        let improved = String((data && data.mensaje) || '').trim();
+        if (!improved) throw new Error('La IA no devolvió un mensaje válido. Inténtalo de nuevo.');
+        improved = limitMessageEmojis(improved, emojiLevel);
+        if (detached.block !== null) {
+          improved = fillParticipants(improved, emojiLevel === 'sin' ? stripEmojis(detached.block) : detached.block);
+        } else {
+          improved = cleanMessageSpacing(improved);
+        }
+        waMessage.value = improved;
+        messageDirty = true;
+        messageOrigin = 'ai';
+        updateDirtyUI();
+        showToast('✨ Mensaje mejorado');
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'No se pudo mejorar el mensaje');
+      } finally {
+        setImproveBusy(false);
+      }
+    }
+
+    function populateModelSelect(models, selected) {
+      groqModelSelect.textContent = '';
+      if (!models.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Carga los modelos con «Probar conexión»';
+        groqModelSelect.appendChild(opt);
+        return;
+      }
+      models.forEach((id) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = id;
+        groqModelSelect.appendChild(opt);
+      });
+      groqModelSelect.value = pickBestModel(models, selected);
+    }
+    async function loadModelsModal(key) {
+      setConfigStatus('Cargando modelos disponibles…', '');
+      try {
+        const models = await fetchGroqModels(key);
+        groqModels = models;
+        populateModelSelect(models, groqModelSelect.value || groqModel());
+        removeGroqBtn.hidden = false;
+        if (aiConfigDialog.open) setConfigStatus(`Conexión correcta: ${models.length} modelos disponibles.`, 'ok');
+      } catch (err) {
+        if (aiConfigDialog.open) setConfigStatus(err && err.message ? err.message : 'No se pudo conectar con Groq.', 'err');
+      }
+    }
+    function openAiConfig() {
+      groqKeyInput.value = groqKey();
+      groqKeyInput.type = 'password';
+      groqKeyInput.removeAttribute('aria-invalid');
+      toggleKeyBtn.setAttribute('aria-pressed', 'false');
+      toggleKeyBtn.textContent = 'Mostrar';
+      const savedModel = readStored(LS_KEYS.model, '');
+      if (groqModels.length) {
+        populateModelSelect(groqModels, savedModel);
+      } else if (savedModel) {
+        groqModelSelect.textContent = '';
+        const opt = document.createElement('option');
+        opt.value = savedModel;
+        opt.textContent = savedModel + ' (guardado)';
+        groqModelSelect.appendChild(opt);
+        groqModelSelect.value = savedModel;
+      } else {
+        populateModelSelect([], '');
+      }
+      removeGroqBtn.hidden = !groqKey();
+      setConfigStatus('', '');
+      if (!aiConfigDialog.open) aiConfigDialog.showModal();
+      if (!groqKeyInput.value) groqKeyInput.focus();
+      if (groqKeyInput.value && !groqModels.length) loadModelsModal(groqKeyInput.value.trim());
+    }
+
+    function initAiUi() {
+      const savedTone = readStored(LS_KEYS.tone, 'cercano');
+      if (TONE_LABELS[savedTone]) toneSelect.value = savedTone;
+      const savedEmoji = readStored(LS_KEYS.emoji, 'sutil');
+      if (EMOJI_RULES[savedEmoji]) emojiSelect.value = savedEmoji;
+      const iconsPref = readStored(LS_KEYS.icons, '1');
+      state.showIcons = iconsPref !== '0';
+      iconsToggle.checked = state.showIcons;
+      updateAiStatus();
+    }
+
+    /* =========================================================
       EVENTOS DE INTERFAZ
     ========================================================= */
     const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
@@ -1351,8 +2191,132 @@ Raquel - Encargada de traer la muñeca`;
     $('selectAllBtn').addEventListener('click', () => setAllSelected(true));
     $('clearAllBtn').addEventListener('click', () => setAllSelected(false));
 
-    waMessage.addEventListener('input', () => { messageDirty = true; updateDirtyUI(); });
+    waMessage.addEventListener('input', () => { messageDirty = true; messageOrigin = 'manual'; updateDirtyUI(); });
     $('regenBtn').addEventListener('click', () => { regenerateMessage(); showToast('Mensaje actualizado con el comunicado'); });
+
+    // Asistente de redacción (Groq)
+    assistBtn.addEventListener('click', runAssistant);
+    assistForm.addEventListener('submit', (e) => { e.preventDefault(); runAssistant(); });
+    improveMotiveBtn.addEventListener('click', improveMotive);
+    improveMsgBtn.addEventListener('click', improveMessage);
+    toneSelect.addEventListener('change', () => writeStored(LS_KEYS.tone, toneSelect.value));
+    emojiSelect.addEventListener('change', () => writeStored(LS_KEYS.emoji, emojiSelect.value));
+    document.querySelectorAll('[data-open-ai-config]').forEach((btn) => {
+      btn.addEventListener('click', openAiConfig);
+    });
+    iconsToggle.addEventListener('change', () => {
+      state.showIcons = iconsToggle.checked;
+      writeStored(LS_KEYS.icons, state.showIcons ? '1' : '0');
+      renderCanvas();
+    });
+
+    // Configuración de Groq (diálogo)
+    aiConfigClose.addEventListener('click', () => aiConfigDialog.close());
+    aiConfigDialog.addEventListener('close', () => {
+      groqKeyInput.value = '';
+      groqKeyInput.type = 'password';
+      toggleKeyBtn.setAttribute('aria-pressed', 'false');
+      toggleKeyBtn.textContent = 'Mostrar';
+      setConfigStatus('', '');
+    });
+    if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
+      const outsideDialog = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      aiConfigDialog.addEventListener('pointerdown', (e) => { pressedOutside = outsideDialog(e, aiConfigDialog); });
+      aiConfigDialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outsideDialog(e, aiConfigDialog)) aiConfigDialog.close();
+      });
+    }
+    groqKeyInput.addEventListener('input', () => {
+      groqKeyInput.removeAttribute('aria-invalid');
+      if (aiConfigStatus.classList.contains('err')) setConfigStatus('', '');
+    });
+    toggleKeyBtn.addEventListener('click', () => {
+      const show = groqKeyInput.type === 'password';
+      groqKeyInput.type = show ? 'text' : 'password';
+      toggleKeyBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      toggleKeyBtn.textContent = show ? 'Ocultar' : 'Mostrar';
+    });
+    testGroqBtn.addEventListener('click', async () => {
+      const key = groqKeyInput.value.trim();
+      if (!key) {
+        groqKeyInput.setAttribute('aria-invalid', 'true');
+        setConfigStatus('Pega primero tu clave de Groq.', 'err');
+        groqKeyInput.focus();
+        return;
+      }
+      testGroqBtn.disabled = true;
+      testGroqBtn.textContent = 'Probando…';
+      setConfigStatus('Conectando con Groq…', '');
+      try {
+        const models = await fetchGroqModels(key);
+        groqModels = models;
+        populateModelSelect(models, groqModelSelect.value || groqModel());
+        removeGroqBtn.hidden = false;
+        setConfigStatus(`Conexión correcta: ${models.length} modelos disponibles.`, 'ok');
+      } catch (err) {
+        setConfigStatus(err && err.message ? err.message : 'No se pudo conectar con Groq.', 'err');
+      } finally {
+        testGroqBtn.disabled = false;
+        testGroqBtn.textContent = 'Probar conexión y cargar modelos';
+      }
+    });
+    async function saveGroqConfig() {
+      const key = groqKeyInput.value.trim();
+      if (!key) {
+        groqKeyInput.setAttribute('aria-invalid', 'true');
+        setConfigStatus('Pega tu clave de Groq para guardar.', 'err');
+        groqKeyInput.focus();
+        return;
+      }
+      let model = groqModelSelect.value;
+      if (!model) {
+        saveGroqBtn.disabled = true;
+        saveGroqBtn.textContent = 'Comprobando…';
+        setConfigStatus('Comprobando la clave y cargando modelos…', '');
+        try {
+          const models = await fetchGroqModels(key);
+          groqModels = models;
+          populateModelSelect(models, '');
+          model = groqModelSelect.value;
+          setConfigStatus(`Conexión correcta: ${models.length} modelos disponibles.`, 'ok');
+        } catch (err) {
+          setConfigStatus(err && err.message ? err.message : 'No se pudo conectar con Groq.', 'err');
+          groqKeyInput.focus();
+          return;
+        } finally {
+          saveGroqBtn.disabled = false;
+          saveGroqBtn.textContent = 'Guardar';
+        }
+      }
+      writeStored(LS_KEYS.key, key);
+      writeStored(LS_KEYS.model, model || GROQ_FALLBACK_MODEL);
+      aiConfigDialog.close();
+      clearAiError();
+      updateAiStatus();
+      showToast('Clave de Groq guardada');
+    }
+    saveGroqBtn.addEventListener('click', saveGroqConfig);
+    aiConfigForm.addEventListener('submit', (e) => { e.preventDefault(); saveGroqConfig(); });
+    groqKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveGroqConfig(); }
+    });
+    removeGroqBtn.addEventListener('click', () => {
+      writeStored(LS_KEYS.key, null);
+      groqKeyInput.value = '';
+      groqKeyInput.type = 'password';
+      toggleKeyBtn.setAttribute('aria-pressed', 'false');
+      toggleKeyBtn.textContent = 'Mostrar';
+      groqModels = [];
+      populateModelSelect([], '');
+      removeGroqBtn.hidden = true;
+      updateAiStatus();
+      setConfigStatus('Clave quitada de este navegador.', 'ok');
+      showToast('Clave de Groq eliminada');
+    });
 
     $('copyImgBtn').addEventListener('click', copyImageToClipboard);
     $('downloadBtn').addEventListener('click', () => downloadPNG(false));
@@ -1392,6 +2356,7 @@ Raquel - Encargada de traer la muñeca`;
       refreshEntries();
       renderCards();
       regenerateMessage();
+      initAiUi();
       setupShare();
       if (!window.isSecureContext) $('secureWarn').hidden = false;
 
